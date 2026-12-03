@@ -16,22 +16,22 @@ class FloatingSoraDock extends StatelessWidget {
     final isDark = theme.brightness == Brightness.dark;
 
     const items = [
-      (Icons.wb_sunny_outlined, Icons.wb_sunny_rounded, 'Today'),
+      (Icons.wb_twilight_outlined, Icons.wb_twilight_rounded, 'Today'),
       (Icons.air_outlined, Icons.air_rounded, 'Breathe'),
       (Icons.graphic_eq_outlined, Icons.graphic_eq_rounded, 'Sounds'),
-      (Icons.book_outlined, Icons.book_rounded, 'Journal'),
+      (Icons.edit_note_outlined, Icons.edit_note_rounded, 'Journal'),
     ];
 
     return SafeArea(
       top: false,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(18, 0, 18, 12),
+        padding: const EdgeInsets.fromLTRB(22, 0, 22, 12),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            // Floating Mini-Player Pill when audio is active
+            // Sleek floating Now-Playing capsule
             AnimatedSwitcher(
-              duration: const Duration(milliseconds: 280),
+              duration: const Duration(milliseconds: 260),
               transitionBuilder: (child, anim) => FadeTransition(
                 opacity: anim,
                 child: SlideTransition(
@@ -44,79 +44,59 @@ class FloatingSoraDock extends StatelessWidget {
               ),
               child: state.hasAnySoundSelected
                   ? Padding(
-                      key: const ValueKey('mini-player'),
+                      key: const ValueKey('mini-capsule'),
                       padding: const EdgeInsets.only(bottom: 10),
                       child: ClipRRect(
-                        borderRadius: BorderRadius.circular(22),
+                        borderRadius: BorderRadius.circular(20),
                         child: BackdropFilter(
-                          filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+                          filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
                           child: Container(
                             padding: const EdgeInsets.symmetric(
                               horizontal: 14,
-                              vertical: 10,
+                              vertical: 8,
                             ),
                             decoration: BoxDecoration(
                               color: scheme.surface.withValues(
-                                alpha: isDark ? 0.86 : 0.92,
+                                alpha: isDark ? 0.80 : 0.90,
                               ),
-                              borderRadius: BorderRadius.circular(22),
-                              border: Border.all(
-                                color: scheme.outlineVariant.withValues(
-                                  alpha: 0.6,
-                                ),
-                              ),
+                              borderRadius: BorderRadius.circular(20),
+                              border: Border.all(color: scheme.outlineVariant),
                             ),
                             child: Row(
                               children: [
                                 Container(
-                                  width: 34,
-                                  height: 34,
+                                  width: 8,
+                                  height: 8,
                                   decoration: BoxDecoration(
-                                    color: scheme.primaryContainer,
-                                    borderRadius: BorderRadius.circular(12),
-                                  ),
-                                  child: Icon(
-                                    state.isAudioPlaying
-                                        ? Icons.graphic_eq_rounded
-                                        : Icons.music_note_rounded,
-                                    size: 18,
-                                    color: scheme.primary,
+                                    color: state.isAudioPlaying
+                                        ? scheme.primary
+                                        : theme.textTheme.bodyMedium?.color,
+                                    shape: BoxShape.circle,
                                   ),
                                 ),
-                                const SizedBox(width: 12),
+                                const SizedBox(width: 10),
                                 Expanded(
                                   child: GestureDetector(
                                     onTap: () => state.setTab(2),
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        Text(
-                                          state.nowPlayingTitle,
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: theme.textTheme.labelLarge,
-                                        ),
-                                        Text(
-                                          state.isAudioPlaying
-                                              ? 'Playing • Tap to mix'
-                                              : 'Paused',
-                                          style: theme.textTheme.bodyMedium
-                                              ?.copyWith(fontSize: 11.5),
-                                        ),
-                                      ],
+                                    child: Text(
+                                      state.nowPlayingTitle,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: theme.textTheme.labelLarge,
                                     ),
                                   ),
                                 ),
-                                IconButton(
-                                  onPressed: state.toggleAudioPlayback,
-                                  icon: Icon(
-                                    state.isAudioPlaying
-                                        ? Icons.pause_circle_filled_rounded
-                                        : Icons.play_circle_filled_rounded,
-                                    color: scheme.primary,
-                                    size: 30,
+                                GestureDetector(
+                                  onTap: state.toggleAudioPlayback,
+                                  child: Padding(
+                                    padding: const EdgeInsets.all(4),
+                                    child: Icon(
+                                      state.isAudioPlaying
+                                          ? Icons.pause_rounded
+                                          : Icons.play_arrow_rounded,
+                                      color: scheme.primary,
+                                      size: 22,
+                                    ),
                                   ),
                                 ),
                               ],
@@ -128,36 +108,33 @@ class FloatingSoraDock extends StatelessWidget {
                   : const SizedBox.shrink(),
             ),
 
-            // Glassmorphic Floating Navigation Pill
+            // Ultra-minimal smoked glass pill dock
             ClipRRect(
-              borderRadius: BorderRadius.circular(28),
+              borderRadius: BorderRadius.circular(30),
               child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+                filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
                 child: Container(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 7,
+                    horizontal: 10,
+                    vertical: 8,
                   ),
                   decoration: BoxDecoration(
                     color: scheme.surface.withValues(
-                      alpha: isDark ? 0.85 : 0.92,
+                      alpha: isDark ? 0.78 : 0.92,
                     ),
-                    borderRadius: BorderRadius.circular(28),
-                    border: Border.all(
-                      color: scheme.outlineVariant.withValues(alpha: 0.65),
-                    ),
+                    borderRadius: BorderRadius.circular(30),
+                    border: Border.all(color: scheme.outlineVariant),
                     boxShadow: [
                       BoxShadow(
                         color: Colors.black.withValues(
-                          alpha: isDark ? 0.35 : 0.08,
+                          alpha: isDark ? 0.42 : 0.08,
                         ),
-                        blurRadius: 24,
-                        offset: const Offset(0, 10),
+                        blurRadius: 28,
+                        offset: const Offset(0, 12),
                       ),
                     ],
                   ),
                   child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceAround,
                     children: List.generate(items.length, (i) {
                       final selected = state.selectedTab == i;
                       final item = items[i];
@@ -166,9 +143,9 @@ class FloatingSoraDock extends StatelessWidget {
                           behavior: HitTestBehavior.opaque,
                           onTap: () => state.setTab(i),
                           child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 240),
+                            duration: const Duration(milliseconds: 220),
                             curve: Curves.easeOutCubic,
-                            padding: const EdgeInsets.symmetric(vertical: 10),
+                            padding: const EdgeInsets.symmetric(vertical: 8),
                             decoration: BoxDecoration(
                               color: selected
                                   ? scheme.primaryContainer
@@ -180,7 +157,7 @@ class FloatingSoraDock extends StatelessWidget {
                               children: [
                                 Icon(
                                   selected ? item.$2 : item.$1,
-                                  size: 22,
+                                  size: 20,
                                   color: selected
                                       ? scheme.primary
                                       : theme.textTheme.bodyMedium?.color,
@@ -189,10 +166,11 @@ class FloatingSoraDock extends StatelessWidget {
                                 Text(
                                   item.$3,
                                   style: TextStyle(
-                                    fontSize: 11,
+                                    fontSize: 10.5,
                                     fontWeight: selected
                                         ? FontWeight.w600
-                                        : FontWeight.w500,
+                                        : FontWeight.w400,
+                                    letterSpacing: 0.2,
                                     color: selected
                                         ? scheme.primary
                                         : theme.textTheme.bodyMedium?.color,

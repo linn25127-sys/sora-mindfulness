@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
-/// Ultra-lightweight 60fps organic drifting watercolor mist background.
+/// Atmospheric twilight horizon & delicate starlight canvas (60fps, RepaintBoundary isolated).
 class AmbientMistBackground extends StatefulWidget {
   const AmbientMistBackground({super.key, required this.child});
 
@@ -21,7 +21,7 @@ class _AmbientMistBackgroundState extends State<AmbientMistBackground>
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(seconds: 26),
+      duration: const Duration(seconds: 34),
     )..repeat();
   }
 
@@ -44,10 +44,10 @@ class _AmbientMistBackgroundState extends State<AmbientMistBackground>
               animation: _controller,
               builder: (context, _) {
                 return CustomPaint(
-                  painter: _MistPainter(
+                  painter: _HorizonPainter(
                     phase: _controller.value * 2 * math.pi,
-                    primary: scheme.primary,
-                    accent: scheme.secondary,
+                    accent: scheme.primary,
+                    secondary: scheme.secondary,
                     isDark: isDark,
                   ),
                 );
@@ -61,61 +61,81 @@ class _AmbientMistBackgroundState extends State<AmbientMistBackground>
   }
 }
 
-class _MistPainter extends CustomPainter {
-  _MistPainter({
+class _HorizonPainter extends CustomPainter {
+  _HorizonPainter({
     required this.phase,
-    required this.primary,
     required this.accent,
+    required this.secondary,
     required this.isDark,
   });
 
   final double phase;
-  final Color primary;
   final Color accent;
+  final Color secondary;
   final bool isDark;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final alpha1 = isDark ? 0.14 : 0.11;
-    final alpha2 = isDark ? 0.10 : 0.08;
-
-    final orb1Center = Offset(
-      size.width * (0.18 + 0.10 * math.sin(phase)),
-      size.height * (0.12 + 0.04 * math.cos(phase)),
+    // Top atmospheric horizon glow
+    final topCenter = Offset(
+      size.width * (0.5 + 0.14 * math.sin(phase)),
+      size.height * 0.06,
     );
-    final orb1Radius = size.width * 0.72;
+    final topRadius = size.width * 0.92;
     canvas.drawCircle(
-      orb1Center,
-      orb1Radius,
+      topCenter,
+      topRadius,
       Paint()
         ..shader = RadialGradient(
           colors: [
-            primary.withValues(alpha: alpha1),
-            primary.withValues(alpha: 0.0),
+            secondary.withValues(alpha: isDark ? 0.14 : 0.09),
+            secondary.withValues(alpha: 0.0),
           ],
-        ).createShader(Rect.fromCircle(center: orb1Center, radius: orb1Radius)),
+        ).createShader(Rect.fromCircle(center: topCenter, radius: topRadius)),
     );
 
-    final orb2Center = Offset(
-      size.width * (0.86 + 0.08 * math.cos(phase * 0.8)),
-      size.height * (0.28 + 0.05 * math.sin(phase * 0.8)),
+    // Subtle warm champagne whisper near lower horizon
+    final warmCenter = Offset(
+      size.width * (0.24 + 0.12 * math.cos(phase * 0.7)),
+      size.height * 0.42,
     );
-    final orb2Radius = size.width * 0.62;
+    final warmRadius = size.width * 0.70;
     canvas.drawCircle(
-      orb2Center,
-      orb2Radius,
+      warmCenter,
+      warmRadius,
       Paint()
         ..shader = RadialGradient(
           colors: [
-            accent.withValues(alpha: alpha2),
+            accent.withValues(alpha: isDark ? 0.075 : 0.08),
             accent.withValues(alpha: 0.0),
           ],
-        ).createShader(Rect.fromCircle(center: orb2Center, radius: orb2Radius)),
+        ).createShader(Rect.fromCircle(center: warmCenter, radius: warmRadius)),
     );
+
+    // Ultra-delicate twinkling starlight in dark mode
+    if (isDark) {
+      const stars = [
+        (0.14, 0.09, 1.1, 0.0),
+        (0.32, 0.16, 0.9, 1.2),
+        (0.68, 0.08, 1.3, 2.4),
+        (0.84, 0.19, 1.0, 3.6),
+        (0.52, 0.23, 0.85, 4.8),
+        (0.22, 0.31, 0.95, 5.5),
+        (0.79, 0.33, 1.15, 0.9),
+      ];
+      for (final s in stars) {
+        final twinkle = 0.22 + 0.38 * (0.5 + 0.5 * math.sin(phase * 2 + s.$4));
+        canvas.drawCircle(
+          Offset(size.width * s.$1, size.height * s.$2),
+          s.$3,
+          Paint()..color = Colors.white.withValues(alpha: twinkle),
+        );
+      }
+    }
   }
 
   @override
-  bool shouldRepaint(covariant _MistPainter oldDelegate) {
+  bool shouldRepaint(covariant _HorizonPainter oldDelegate) {
     return oldDelegate.phase != phase || oldDelegate.isDark != isDark;
   }
 }

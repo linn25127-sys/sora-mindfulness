@@ -10,6 +10,7 @@ import '../widgets/breathing_orb.dart';
 
 enum _BreathPhase { inhale, hold, exhale, rest }
 
+/// Full-screen distraction-free Breathwork Sanctuary.
 class BreatheScreen extends StatefulWidget {
   const BreatheScreen({super.key, required this.state});
 
@@ -40,7 +41,7 @@ class _BreatheScreenState extends State<BreatheScreen>
     _phaseProgressController = AnimationController(vsync: this, value: 0.0);
     _rotationController = AnimationController(
       vsync: this,
-      duration: const Duration(seconds: 32),
+      duration: const Duration(seconds: 36),
     )..repeat();
   }
 
@@ -98,7 +99,7 @@ class _BreatheScreenState extends State<BreatheScreen>
     _phaseProgressController.value = 0.0;
     _breathController.animateTo(
       0.25,
-      duration: const Duration(milliseconds: 650),
+      duration: const Duration(milliseconds: 700),
       curve: Curves.easeOutCubic,
     );
     setState(() {
@@ -115,7 +116,7 @@ class _BreatheScreenState extends State<BreatheScreen>
     _phaseProgressController.value = 0.0;
     _breathController.animateTo(
       0.25,
-      duration: const Duration(milliseconds: 650),
+      duration: const Duration(milliseconds: 700),
       curve: Curves.easeOutCubic,
     );
     if (widget.state.hapticPacing) {
@@ -200,16 +201,16 @@ class _BreatheScreenState extends State<BreatheScreen>
   }
 
   String _phaseLabel() {
-    if (!_isRunning) return 'Breathe';
+    if (!_isRunning) return 'TAP';
     switch (_phase) {
       case _BreathPhase.inhale:
-        return 'Inhale';
+        return 'INHALE';
       case _BreathPhase.hold:
-        return 'Hold';
+        return 'HOLD';
       case _BreathPhase.exhale:
-        return 'Exhale';
+        return 'EXHALE';
       case _BreathPhase.rest:
-        return 'Rest';
+        return 'REST';
     }
   }
 
@@ -217,6 +218,103 @@ class _BreatheScreenState extends State<BreatheScreen>
     final m = totalSeconds ~/ 60;
     final s = totalSeconds % 60;
     return '${m.toString().padLeft(2, '0')}:${s.toString().padLeft(2, '0')}';
+  }
+
+  void _openConfigSheet() {
+    if (_isRunning) return;
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      backgroundColor: Theme.of(context).colorScheme.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
+      ),
+      builder: (context) {
+        return ListenableBuilder(
+          listenable: widget.state,
+          builder: (context, _) {
+            final theme = Theme.of(context);
+            final scheme = theme.colorScheme;
+            return SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(24, 4, 24, 24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Breathing Pattern',
+                      style: theme.textTheme.titleLarge,
+                    ),
+                    const SizedBox(height: 14),
+                    ...BreathingTechnique.presets.map((item) {
+                      final selected =
+                          widget.state.selectedTechnique.id == item.id;
+                      return GestureDetector(
+                        onTap: () => widget.state.selectTechnique(item),
+                        child: Container(
+                          margin: const EdgeInsets.only(bottom: 10),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 13,
+                          ),
+                          decoration: BoxDecoration(
+                            color: selected
+                                ? scheme.primaryContainer
+                                : scheme.surfaceContainerHighest,
+                            borderRadius: BorderRadius.circular(18),
+                            border: Border.all(
+                              color: selected
+                                  ? scheme.primary.withValues(alpha: 0.5)
+                                  : Colors.transparent,
+                            ),
+                          ),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      item.name,
+                                      style: theme.textTheme.titleMedium,
+                                    ),
+                                    Text(
+                                      item.subtitle,
+                                      style: theme.textTheme.bodyMedium,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              Text(
+                                item.patternLabel,
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                  color: selected
+                                      ? scheme.primary
+                                      : theme.textTheme.bodyMedium?.color,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    }),
+                    const SizedBox(height: 8),
+                    SwitchListTile.adaptive(
+                      contentPadding: EdgeInsets.zero,
+                      title: const Text('Eyes-closed haptic cues'),
+                      value: widget.state.hapticPacing,
+                      onChanged: widget.state.setHapticPacing,
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
   }
 
   Future<void> _showCompletionSheet(int minutes) async {
@@ -227,6 +325,7 @@ class _BreatheScreenState extends State<BreatheScreen>
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
+      backgroundColor: Theme.of(context).colorScheme.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
       ),
@@ -234,10 +333,11 @@ class _BreatheScreenState extends State<BreatheScreen>
         return StatefulBuilder(
           builder: (context, setModalState) {
             final theme = Theme.of(context);
+            final scheme = theme.colorScheme;
             return Padding(
               padding: EdgeInsets.fromLTRB(
                 24,
-                8,
+                6,
                 24,
                 MediaQuery.of(context).viewInsets.bottom + 24,
               ),
@@ -256,12 +356,31 @@ class _BreatheScreenState extends State<BreatheScreen>
                     spacing: 8,
                     runSpacing: 8,
                     children: MoodType.values.map((mood) {
-                      return ChoiceChip(
-                        label: Text(mood.label),
-                        avatar: Icon(mood.icon, size: 16),
-                        selected: selectedAfterMood == mood,
-                        onSelected: (_) =>
+                      final selected = selectedAfterMood == mood;
+                      return GestureDetector(
+                        onTap: () =>
                             setModalState(() => selectedAfterMood = mood),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 8,
+                          ),
+                          decoration: BoxDecoration(
+                            color: selected
+                                ? scheme.primary
+                                : scheme.surfaceContainerHighest,
+                            borderRadius: BorderRadius.circular(18),
+                          ),
+                          child: Text(
+                            mood.label,
+                            style: TextStyle(
+                              fontWeight: FontWeight.w500,
+                              color: selected
+                                  ? scheme.onPrimary
+                                  : scheme.onSurface,
+                            ),
+                          ),
+                        ),
                       );
                     }).toList(),
                   ),
@@ -318,20 +437,56 @@ class _BreatheScreenState extends State<BreatheScreen>
         ? _remainingSeconds
         : widget.state.selectedMinutes * 60;
 
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 18, 20, 165),
-      children: [
-        Text('Breathe', style: theme.textTheme.headlineMedium),
-        const SizedBox(height: 6),
-        Text(
-          '${tech.name} (${tech.patternLabel}) • ${tech.benefit}',
-          style: theme.textTheme.bodyMedium,
-        ),
-        const SizedBox(height: 20),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(24, 18, 24, 150),
+      child: Column(
+        children: [
+          // Top minimal technique selector pill
+          Row(
+            children: [
+              GestureDetector(
+                onTap: _openConfigSheet,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 9,
+                  ),
+                  decoration: BoxDecoration(
+                    color: scheme.surface.withValues(alpha: 0.78),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: scheme.outlineVariant),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        '${tech.name} • ${tech.patternLabel}',
+                        style: theme.textTheme.labelLarge,
+                      ),
+                      const SizedBox(width: 6),
+                      Icon(
+                        Icons.keyboard_arrow_down_rounded,
+                        size: 18,
+                        color: scheme.primary,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const Spacer(),
+              Text(
+                _formatTime(displaySeconds),
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+            ],
+          ),
 
-        // 60fps Fluid Lotus Orb with Phase Progress Arc
-        Center(
-          child: GestureDetector(
+          const Spacer(),
+
+          // Centerpiece Kinetic Silk Breathing Sculpture
+          GestureDetector(
             onTap: _isRunning ? _stopSession : _startSession,
             child: AnimatedBuilder(
               animation: Listenable.merge([
@@ -353,176 +508,90 @@ class _BreatheScreenState extends State<BreatheScreen>
               },
             ),
           ),
-        ),
-        const SizedBox(height: 12),
 
-        Center(
-          child: Text(
-            _formatTime(displaySeconds),
-            style: theme.textTheme.titleLarge?.copyWith(
-              fontSize: 22,
-              fontFeatures: const [FontFeature.tabularFigures()],
-            ),
-          ),
-        ),
-        const SizedBox(height: 16),
+          const Spacer(),
 
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            FilledButton.icon(
-              style: FilledButton.styleFrom(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 28,
-                  vertical: 15,
-                ),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(22),
-                ),
-              ),
-              onPressed: _isRunning ? _stopSession : _startSession,
-              icon: Icon(
-                _isRunning ? Icons.stop_rounded : Icons.play_arrow_rounded,
-              ),
-              label: Text(
-                _isRunning ? 'End Session' : 'Start Breathing',
-                style: const TextStyle(fontWeight: FontWeight.w600),
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 26),
-
-        // Duration & Haptic Settings Card
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(18),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('Session Duration', style: theme.textTheme.titleMedium),
-                const SizedBox(height: 12),
-                Row(
-                  children: [1, 3, 5, 10].map((min) {
-                    final selected = widget.state.selectedMinutes == min;
-                    return Expanded(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 4),
-                        child: GestureDetector(
-                          onTap: _isRunning
-                              ? null
-                              : () {
-                                  widget.state.selectMinutes(min);
-                                  setState(() => _remainingSeconds = min * 60);
-                                },
-                          child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 200),
-                            padding: const EdgeInsets.symmetric(vertical: 10),
-                            alignment: Alignment.center,
-                            decoration: BoxDecoration(
-                              color: selected
-                                  ? scheme.primary
-                                  : scheme.surfaceContainerHighest,
-                              borderRadius: BorderRadius.circular(15),
-                            ),
-                            child: Text(
-                              '${min}m',
-                              style: TextStyle(
-                                fontWeight: FontWeight.w600,
-                                color: selected
-                                    ? scheme.onPrimary
-                                    : scheme.onSurface,
-                              ),
-                            ),
+          // Minimal Duration Strip (fades out gently while breathing)
+          AnimatedOpacity(
+            opacity: _isRunning ? 0.0 : 1.0,
+            duration: const Duration(milliseconds: 300),
+            child: IgnorePointer(
+              ignoring: _isRunning,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [1, 3, 5, 10].map((min) {
+                  final selected = widget.state.selectedMinutes == min;
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 6),
+                    child: GestureDetector(
+                      onTap: () {
+                        widget.state.selectMinutes(min);
+                        setState(() => _remainingSeconds = min * 60);
+                      },
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 200),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 9,
+                        ),
+                        decoration: BoxDecoration(
+                          color: selected
+                              ? scheme.primary
+                              : scheme.surface.withValues(alpha: 0.72),
+                          borderRadius: BorderRadius.circular(18),
+                          border: Border.all(
+                            color: selected
+                                ? scheme.primary
+                                : scheme.outlineVariant,
+                          ),
+                        ),
+                        child: Text(
+                          '${min}m',
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            color: selected
+                                ? scheme.onPrimary
+                                : scheme.onSurface,
                           ),
                         ),
                       ),
-                    );
-                  }).toList(),
-                ),
-                const Divider(height: 26),
-                SwitchListTile.adaptive(
-                  contentPadding: EdgeInsets.zero,
-                  title: const Text('Eyes-closed haptic pacing'),
-                  subtitle: const Text(
-                    'Gentle vibration cues on inhale, hold, and exhale',
-                  ),
-                  value: widget.state.hapticPacing,
-                  onChanged: widget.state.setHapticPacing,
-                ),
-              ],
+                    ),
+                  );
+                }).toList(),
+              ),
             ),
           ),
-        ),
-        const SizedBox(height: 22),
+          const SizedBox(height: 16),
 
-        // Techniques
-        Text('Breathing Techniques', style: theme.textTheme.titleMedium),
-        const SizedBox(height: 12),
-        ...BreathingTechnique.presets.map((item) {
-          final selected = tech.id == item.id;
-          return Padding(
-            padding: const EdgeInsets.only(bottom: 10),
-            child: GestureDetector(
-              onTap: _isRunning
-                  ? null
-                  : () => widget.state.selectTechnique(item),
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 220),
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: selected
-                      ? scheme.primaryContainer.withValues(alpha: 0.7)
-                      : scheme.surface,
-                  borderRadius: BorderRadius.circular(22),
-                  border: Border.all(
-                    color: selected
-                        ? scheme.primary.withValues(alpha: 0.45)
-                        : scheme.outlineVariant.withValues(alpha: 0.55),
-                  ),
+          // Minimal Action Pill
+          GestureDetector(
+            onTap: _isRunning ? _stopSession : _startSession,
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 240),
+              padding: const EdgeInsets.symmetric(horizontal: 34, vertical: 14),
+              decoration: BoxDecoration(
+                color: _isRunning
+                    ? scheme.surface.withValues(alpha: 0.85)
+                    : scheme.primary,
+                borderRadius: BorderRadius.circular(26),
+                border: Border.all(
+                  color: _isRunning ? scheme.outlineVariant : scheme.primary,
                 ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(item.name, style: theme.textTheme.titleMedium),
-                          const SizedBox(height: 3),
-                          Text(
-                            item.subtitle,
-                            style: theme.textTheme.bodyMedium,
-                          ),
-                        ],
-                      ),
-                    ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 6,
-                      ),
-                      decoration: BoxDecoration(
-                        color: selected
-                            ? scheme.primary
-                            : scheme.surfaceContainerHighest,
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      child: Text(
-                        item.patternLabel,
-                        style: TextStyle(
-                          color: selected ? scheme.onPrimary : scheme.onSurface,
-                          fontWeight: FontWeight.w600,
-                          fontSize: 12,
-                        ),
-                      ),
-                    ),
-                  ],
+              ),
+              child: Text(
+                _isRunning ? 'End Session' : 'Begin Breathing',
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: 0.4,
+                  color: _isRunning ? scheme.onSurface : scheme.onPrimary,
                 ),
               ),
             ),
-          );
-        }),
-      ],
+          ),
+        ],
+      ),
     );
   }
 }
