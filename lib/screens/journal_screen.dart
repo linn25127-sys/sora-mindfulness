@@ -51,7 +51,7 @@ class _JournalScreenState extends State<JournalScreen> {
     const dayLabels = ['M', 'T', 'W', 'T', 'F', 'S', 'Today'];
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 100),
+      padding: const EdgeInsets.fromLTRB(20, 18, 20, 165),
       children: [
         Text('Journal & Insights', style: theme.textTheme.headlineMedium),
         const SizedBox(height: 6),
@@ -61,7 +61,7 @@ class _JournalScreenState extends State<JournalScreen> {
         ),
         const SizedBox(height: 22),
 
-        // 7-Day Mindful Minutes Bar Chart Card
+        // Weekly Stillness Bar Chart
         Card(
           child: Padding(
             padding: const EdgeInsets.all(20),
@@ -92,14 +92,15 @@ class _JournalScreenState extends State<JournalScreen> {
                             ),
                             const SizedBox(height: 6),
                             AnimatedContainer(
-                              duration: const Duration(milliseconds: 350),
+                              duration: const Duration(milliseconds: 380),
+                              curve: Curves.easeOutCubic,
                               height: math.max(10.0, 64.0 * ratio),
                               width: 22,
                               decoration: BoxDecoration(
                                 color: isToday
                                     ? scheme.primary
                                     : scheme.primary.withValues(alpha: 0.28),
-                                borderRadius: BorderRadius.circular(10),
+                                borderRadius: BorderRadius.circular(11),
                               ),
                             ),
                             const SizedBox(height: 8),
@@ -143,10 +144,32 @@ class _JournalScreenState extends State<JournalScreen> {
                   spacing: 8,
                   runSpacing: 8,
                   children: MoodType.values.map((mood) {
-                    return ChoiceChip(
-                      label: Text(mood.label),
-                      selected: _composerMood == mood,
-                      onSelected: (_) => setState(() => _composerMood = mood),
+                    final selected = _composerMood == mood;
+                    return GestureDetector(
+                      onTap: () => setState(() => _composerMood = mood),
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 180),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 7,
+                        ),
+                        decoration: BoxDecoration(
+                          color: selected
+                              ? scheme.primary
+                              : scheme.surfaceContainerHighest,
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        child: Text(
+                          mood.label,
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w600,
+                            color: selected
+                                ? scheme.onPrimary
+                                : scheme.onSurface,
+                          ),
+                        ),
+                      ),
                     );
                   }).toList(),
                 ),
@@ -158,7 +181,7 @@ class _JournalScreenState extends State<JournalScreen> {
                     hintText: 'Write a calm thought...',
                     filled: true,
                     border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.circular(18),
                       borderSide: BorderSide.none,
                     ),
                   ),
@@ -170,7 +193,7 @@ class _JournalScreenState extends State<JournalScreen> {
                     onPressed: _saveNote,
                     style: FilledButton.styleFrom(
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: BorderRadius.circular(18),
                       ),
                     ),
                     child: const Text('Save Entry'),

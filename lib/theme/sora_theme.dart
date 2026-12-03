@@ -1,25 +1,25 @@
 import 'package:material_ui/material_ui.dart';
 
 class SoraColors {
-  // Light organic palette (Warm Alabaster + Sage + Terracotta)
-  static const lightBg = Color(0xFFF7F5F0);
+  // Light organic editorial palette (Warm Alabaster + Deep Sage + Terracotta)
+  static const lightBg = Color(0xFFF6F4EE);
   static const lightSurface = Color(0xFFFFFFFF);
-  static const lightSurfaceMuted = Color(0xFFEEECE5);
-  static const lightPrimary = Color(0xFF4F6F5E);
-  static const lightPrimarySoft = Color(0xFFE3ECE7);
-  static const lightAccent = Color(0xFFC47D5B);
-  static const lightText = Color(0xFF1E2421);
+  static const lightSurfaceSoft = Color(0xFFEDEAE1);
+  static const lightPrimary = Color(0xFF3F6251);
+  static const lightPrimarySoft = Color(0xFFDCE8E1);
+  static const lightAccent = Color(0xFFC47A57);
+  static const lightText = Color(0xFF1A211D);
   static const lightTextMuted = Color(0xFF66706A);
 
-  // Dark organic palette (Deep Forest Night + Muted Sage + Warm Sand)
-  static const darkBg = Color(0xFF0F1512);
-  static const darkSurface = Color(0xFF18211D);
-  static const darkSurfaceMuted = Color(0xFF212D27);
-  static const darkPrimary = Color(0xFF88AE99);
-  static const darkPrimarySoft = Color(0xFF22332A);
-  static const darkAccent = Color(0xFFD99A78);
-  static const darkText = Color(0xFFE9EEEB);
-  static const darkTextMuted = Color(0xFF96A39C);
+  // Dark organic night palette (Deep Pine Night + Muted Sage + Warm Sand)
+  static const darkBg = Color(0xFF0C120F);
+  static const darkSurface = Color(0xFF141E19);
+  static const darkSurfaceSoft = Color(0xFF1D2A24);
+  static const darkPrimary = Color(0xFF8BB39D);
+  static const darkPrimarySoft = Color(0xFF1E3128);
+  static const darkAccent = Color(0xFFDC9B77);
+  static const darkText = Color(0xFFECF1EE);
+  static const darkTextMuted = Color(0xFF91A098);
 }
 
 class SoraTheme {
@@ -33,8 +33,8 @@ class SoraTheme {
       onSecondary: Colors.white,
       surface: SoraColors.lightSurface,
       onSurface: SoraColors.lightText,
-      surfaceContainerHighest: SoraColors.lightSurfaceMuted,
-      outlineVariant: const Color(0xFFE2DFD7),
+      surfaceContainerHighest: SoraColors.lightSurfaceSoft,
+      outlineVariant: const Color(0xFFE4E0D6),
     );
     return _base(
       scheme,
@@ -47,15 +47,15 @@ class SoraTheme {
   static ThemeData dark() {
     final scheme = ColorScheme.dark(
       primary: SoraColors.darkPrimary,
-      onPrimary: const Color(0xFF0D1712),
+      onPrimary: const Color(0xFF0B1510),
       primaryContainer: SoraColors.darkPrimarySoft,
       onPrimaryContainer: SoraColors.darkPrimary,
       secondary: SoraColors.darkAccent,
-      onSecondary: const Color(0xFF1A110C),
+      onSecondary: const Color(0xFF1A100A),
       surface: SoraColors.darkSurface,
       onSurface: SoraColors.darkText,
-      surfaceContainerHighest: SoraColors.darkSurfaceMuted,
-      outlineVariant: const Color(0xFF2A3831),
+      surfaceContainerHighest: SoraColors.darkSurfaceSoft,
+      outlineVariant: const Color(0xFF25342C),
     );
     return _base(
       scheme,
@@ -75,27 +75,29 @@ class SoraTheme {
       useMaterial3: true,
       colorScheme: scheme,
       scaffoldBackgroundColor: scaffoldBg,
+      splashFactory: InkSparkle.splashFactory,
       textTheme: TextTheme(
         headlineMedium: TextStyle(
-          fontSize: 28,
+          fontSize: 30,
           fontWeight: FontWeight.w600,
-          letterSpacing: -0.5,
+          letterSpacing: -0.7,
           color: textColor,
-          height: 1.2,
+          height: 1.15,
         ),
         titleLarge: TextStyle(
           fontSize: 20,
           fontWeight: FontWeight.w600,
-          letterSpacing: -0.2,
+          letterSpacing: -0.3,
           color: textColor,
         ),
         titleMedium: TextStyle(
           fontSize: 16,
           fontWeight: FontWeight.w600,
+          letterSpacing: -0.1,
           color: textColor,
         ),
         bodyLarge: TextStyle(fontSize: 15, color: textColor, height: 1.5),
-        bodyMedium: TextStyle(fontSize: 14, color: mutedColor, height: 1.45),
+        bodyMedium: TextStyle(fontSize: 13.5, color: mutedColor, height: 1.45),
         labelLarge: TextStyle(
           fontSize: 13,
           fontWeight: FontWeight.w600,
@@ -108,39 +110,11 @@ class SoraTheme {
         elevation: 0,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: BorderRadius.circular(26),
           side: BorderSide(
-            color: scheme.outlineVariant.withValues(alpha: 0.65),
+            color: scheme.outlineVariant.withValues(alpha: 0.55),
           ),
         ),
-      ),
-      navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: scheme.surface,
-        indicatorColor: scheme.primaryContainer,
-        elevation: 0,
-        height: 72,
-        labelTextStyle: WidgetStateProperty.resolveWith((states) {
-          final selected = states.contains(WidgetState.selected);
-          return TextStyle(
-            fontSize: 12,
-            fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-            color: selected ? scheme.primary : mutedColor,
-          );
-        }),
-        iconTheme: WidgetStateProperty.resolveWith((states) {
-          final selected = states.contains(WidgetState.selected);
-          return IconThemeData(
-            size: 24,
-            color: selected ? scheme.primary : mutedColor,
-          );
-        }),
-      ),
-      sliderTheme: SliderThemeData(
-        activeTrackColor: scheme.primary,
-        inactiveTrackColor: scheme.surfaceContainerHighest,
-        thumbColor: scheme.primary,
-        overlayColor: scheme.primary.withValues(alpha: 0.14),
-        trackHeight: 4,
       ),
     );
   }

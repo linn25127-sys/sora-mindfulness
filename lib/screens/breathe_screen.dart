@@ -1,8 +1,8 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../models/mindfulness_models.dart';
 import '../state/sora_state.dart';
@@ -22,6 +22,7 @@ class BreatheScreen extends StatefulWidget {
 class _BreatheScreenState extends State<BreatheScreen>
     with TickerProviderStateMixin {
   late final AnimationController _breathController;
+  late final AnimationController _phaseProgressController;
   late final AnimationController _rotationController;
 
   bool _isRunning = false;
@@ -36,9 +37,10 @@ class _BreatheScreenState extends State<BreatheScreen>
     super.initState();
     _remainingSeconds = widget.state.selectedMinutes * 60;
     _breathController = AnimationController(vsync: this, value: 0.25);
+    _phaseProgressController = AnimationController(vsync: this, value: 0.0);
     _rotationController = AnimationController(
       vsync: this,
-      duration: const Duration(seconds: 28),
+      duration: const Duration(seconds: 32),
     )..repeat();
   }
 
@@ -47,6 +49,7 @@ class _BreatheScreenState extends State<BreatheScreen>
     _sessionTimer?.cancel();
     _phaseTimer?.cancel();
     _breathController.dispose();
+    _phaseProgressController.dispose();
     _rotationController.dispose();
     super.dispose();
   }
@@ -91,10 +94,12 @@ class _BreatheScreenState extends State<BreatheScreen>
   void _stopSession() {
     _sessionTimer?.cancel();
     _phaseTimer?.cancel();
+    _phaseProgressController.stop();
+    _phaseProgressController.value = 0.0;
     _breathController.animateTo(
       0.25,
-      duration: const Duration(milliseconds: 600),
-      curve: Curves.easeOut,
+      duration: const Duration(milliseconds: 650),
+      curve: Curves.easeOutCubic,
     );
     setState(() {
       _isRunning = false;
@@ -106,10 +111,12 @@ class _BreatheScreenState extends State<BreatheScreen>
   void _finishSession() {
     _sessionTimer?.cancel();
     _phaseTimer?.cancel();
+    _phaseProgressController.stop();
+    _phaseProgressController.value = 0.0;
     _breathController.animateTo(
       0.25,
-      duration: const Duration(milliseconds: 600),
-      curve: Curves.easeOut,
+      duration: const Duration(milliseconds: 650),
+      curve: Curves.easeOutCubic,
     );
     if (widget.state.hapticPacing) {
       HapticFeedback.heavyImpact();
@@ -160,6 +167,9 @@ class _BreatheScreenState extends State<BreatheScreen>
       duration: Duration(seconds: durationSec),
       curve: Curves.easeInOutSine,
     );
+    _phaseProgressController
+      ..duration = Duration(seconds: durationSec)
+      ..forward(from: 0.0);
 
     _phaseTimer?.cancel();
     _phaseTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
@@ -190,7 +200,7 @@ class _BreatheScreenState extends State<BreatheScreen>
   }
 
   String _phaseLabel() {
-    if (!_isRunning) return 'Ready';
+    if (!_isRunning) return 'Breathe';
     switch (_phase) {
       case _BreathPhase.inhale:
         return 'Inhale';
@@ -218,7 +228,7 @@ class _BreatheScreenState extends State<BreatheScreen>
       isScrollControlled: true,
       showDragHandle: true,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
       ),
       builder: (context) {
         return StatefulBuilder(
@@ -238,7 +248,7 @@ class _BreatheScreenState extends State<BreatheScreen>
                   Text('Session complete', style: theme.textTheme.titleLarge),
                   const SizedBox(height: 6),
                   Text(
-                    'Before: ${widget.state.currentBeforeMood.label}  •  $minutes min logged. How do you feel now?',
+                    'Before: ${widget.state.currentBeforeMood.label} • $minutes min logged. How do you feel now?',
                     style: theme.textTheme.bodyMedium,
                   ),
                   const SizedBox(height: 16),
@@ -248,7 +258,7 @@ class _BreatheScreenState extends State<BreatheScreen>
                     children: MoodType.values.map((mood) {
                       return ChoiceChip(
                         label: Text(mood.label),
-                        avatar: Icon(mood.icon, size: 17),
+                        avatar: Icon(mood.icon, size: 16),
                         selected: selectedAfterMood == mood,
                         onSelected: (_) =>
                             setModalState(() => selectedAfterMood = mood),
@@ -263,7 +273,7 @@ class _BreatheScreenState extends State<BreatheScreen>
                       hintText: 'Optional one-line reflection...',
                       filled: true,
                       border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: BorderRadius.circular(18),
                         borderSide: BorderSide.none,
                       ),
                     ),
@@ -275,7 +285,7 @@ class _BreatheScreenState extends State<BreatheScreen>
                       style: FilledButton.styleFrom(
                         padding: const EdgeInsets.symmetric(vertical: 15),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(18),
+                          borderRadius: BorderRadius.circular(20),
                         ),
                       ),
                       onPressed: () {
@@ -309,7 +319,7 @@ class _BreatheScreenState extends State<BreatheScreen>
         : widget.state.selectedMinutes * 60;
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 100),
+      padding: const EdgeInsets.fromLTRB(20, 18, 20, 165),
       children: [
         Text('Breathe', style: theme.textTheme.headlineMedium),
         const SizedBox(height: 6),
@@ -317,40 +327,46 @@ class _BreatheScreenState extends State<BreatheScreen>
           '${tech.name} (${tech.patternLabel}) • ${tech.benefit}',
           style: theme.textTheme.bodyMedium,
         ),
-        const SizedBox(height: 24),
+        const SizedBox(height: 20),
 
-        // 60fps Organic Breathing Orb
+        // 60fps Fluid Lotus Orb with Phase Progress Arc
         Center(
-          child: AnimatedBuilder(
-            animation: Listenable.merge([
-              _breathController,
-              _rotationController,
-            ]),
-            builder: (context, _) {
-              return BreathingOrb(
-                expansion: _breathController.value,
-                rotation: _rotationController.value * 2 * math.pi,
-                phaseLabel: _phaseLabel(),
-                countdownText: _phaseSecondsLeft > 0
-                    ? '${_phaseSecondsLeft}s'
-                    : '',
-                isRunning: _isRunning,
-              );
-            },
+          child: GestureDetector(
+            onTap: _isRunning ? _stopSession : _startSession,
+            child: AnimatedBuilder(
+              animation: Listenable.merge([
+                _breathController,
+                _phaseProgressController,
+                _rotationController,
+              ]),
+              builder: (context, _) {
+                return BreathingOrb(
+                  expansion: _breathController.value,
+                  rotation: _rotationController.value * 2 * math.pi,
+                  phaseProgress: _phaseProgressController.value,
+                  phaseLabel: _phaseLabel(),
+                  countdownText: _phaseSecondsLeft > 0
+                      ? '${_phaseSecondsLeft}s'
+                      : '',
+                  isRunning: _isRunning,
+                );
+              },
+            ),
           ),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 12),
 
-        // Session Remaining Time + Primary Start/Stop Button
         Center(
           child: Text(
             _formatTime(displaySeconds),
             style: theme.textTheme.titleLarge?.copyWith(
+              fontSize: 22,
               fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),
         ),
         const SizedBox(height: 16),
+
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -361,7 +377,7 @@ class _BreatheScreenState extends State<BreatheScreen>
                   vertical: 15,
                 ),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(20),
+                  borderRadius: BorderRadius.circular(22),
                 ),
               ),
               onPressed: _isRunning ? _stopSession : _startSession,
@@ -377,7 +393,7 @@ class _BreatheScreenState extends State<BreatheScreen>
         ),
         const SizedBox(height: 26),
 
-        // Duration Picker + Eyes-Closed Haptic Toggle
+        // Duration & Haptic Settings Card
         Card(
           child: Padding(
             padding: const EdgeInsets.all(18),
@@ -386,23 +402,45 @@ class _BreatheScreenState extends State<BreatheScreen>
               children: [
                 Text('Session Duration', style: theme.textTheme.titleMedium),
                 const SizedBox(height: 12),
-                Wrap(
-                  spacing: 10,
+                Row(
                   children: [1, 3, 5, 10].map((min) {
                     final selected = widget.state.selectedMinutes == min;
-                    return ChoiceChip(
-                      label: Text('$min min'),
-                      selected: selected,
-                      onSelected: _isRunning
-                          ? null
-                          : (_) {
-                              widget.state.selectMinutes(min);
-                              setState(() => _remainingSeconds = min * 60);
-                            },
+                    return Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                        child: GestureDetector(
+                          onTap: _isRunning
+                              ? null
+                              : () {
+                                  widget.state.selectMinutes(min);
+                                  setState(() => _remainingSeconds = min * 60);
+                                },
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 200),
+                            padding: const EdgeInsets.symmetric(vertical: 10),
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              color: selected
+                                  ? scheme.primary
+                                  : scheme.surfaceContainerHighest,
+                              borderRadius: BorderRadius.circular(15),
+                            ),
+                            child: Text(
+                              '${min}m',
+                              style: TextStyle(
+                                fontWeight: FontWeight.w600,
+                                color: selected
+                                    ? scheme.onPrimary
+                                    : scheme.onSurface,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
                     );
                   }).toList(),
                 ),
-                const Divider(height: 28),
+                const Divider(height: 26),
                 SwitchListTile.adaptive(
                   contentPadding: EdgeInsets.zero,
                   title: const Text('Eyes-closed haptic pacing'),
@@ -416,65 +454,69 @@ class _BreatheScreenState extends State<BreatheScreen>
             ),
           ),
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: 22),
 
-        // Technique Selector Cards
+        // Techniques
         Text('Breathing Techniques', style: theme.textTheme.titleMedium),
         const SizedBox(height: 12),
         ...BreathingTechnique.presets.map((item) {
           final selected = tech.id == item.id;
           return Padding(
             padding: const EdgeInsets.only(bottom: 10),
-            child: Card(
-              color: selected
-                  ? scheme.primaryContainer.withValues(alpha: 0.55)
-                  : null,
-              clipBehavior: Clip.antiAlias,
-              child: InkWell(
-                onTap: _isRunning
-                    ? null
-                    : () => widget.state.selectTechnique(item),
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(item.name, style: theme.textTheme.titleMedium),
-                            const SizedBox(height: 3),
-                            Text(
-                              item.subtitle,
-                              style: theme.textTheme.bodyMedium,
-                            ),
-                          ],
-                        ),
-                      ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 6,
-                        ),
-                        decoration: BoxDecoration(
-                          color: selected
-                              ? scheme.primary
-                              : scheme.surfaceContainerHighest,
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                        child: Text(
-                          item.patternLabel,
-                          style: TextStyle(
-                            color: selected
-                                ? scheme.onPrimary
-                                : scheme.onSurface,
-                            fontWeight: FontWeight.w600,
-                            fontSize: 12,
-                          ),
-                        ),
-                      ),
-                    ],
+            child: GestureDetector(
+              onTap: _isRunning
+                  ? null
+                  : () => widget.state.selectTechnique(item),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 220),
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: selected
+                      ? scheme.primaryContainer.withValues(alpha: 0.7)
+                      : scheme.surface,
+                  borderRadius: BorderRadius.circular(22),
+                  border: Border.all(
+                    color: selected
+                        ? scheme.primary.withValues(alpha: 0.45)
+                        : scheme.outlineVariant.withValues(alpha: 0.55),
                   ),
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(item.name, style: theme.textTheme.titleMedium),
+                          const SizedBox(height: 3),
+                          Text(
+                            item.subtitle,
+                            style: theme.textTheme.bodyMedium,
+                          ),
+                        ],
+                      ),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 6,
+                      ),
+                      decoration: BoxDecoration(
+                        color: selected
+                            ? scheme.primary
+                            : scheme.surfaceContainerHighest,
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: Text(
+                        item.patternLabel,
+                        style: TextStyle(
+                          color: selected ? scheme.onPrimary : scheme.onSurface,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),

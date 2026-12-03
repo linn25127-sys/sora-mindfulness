@@ -1,5 +1,60 @@
 import 'package:material_ui/material_ui.dart';
 
+class CalmSong {
+  const CalmSong({
+    required this.id,
+    required this.title,
+    required this.subtitle,
+    required this.moodTag,
+    required this.icon,
+    required this.gradientLight,
+    required this.gradientDark,
+    required this.defaultLayers,
+  });
+
+  final String id;
+  final String title;
+  final String subtitle;
+  final String moodTag;
+  final IconData icon;
+  final List<Color> gradientLight;
+  final List<Color> gradientDark;
+  final Map<String, double> defaultLayers;
+
+  static const List<CalmSong> tracks = [
+    CalmSong(
+      id: 'still_waters',
+      title: 'Still Waters',
+      subtitle: 'Warm electric-piano chords & soft rain',
+      moodTag: 'CALM',
+      icon: Icons.water_outlined,
+      gradientLight: [Color(0xFF476B59), Color(0xFF2D483B)],
+      gradientDark: [Color(0xFF233B2F), Color(0xFF14231C)],
+      defaultLayers: {'rain': 0.32},
+    ),
+    CalmSong(
+      id: 'moonlit_drift',
+      title: 'Moonlit Drift',
+      subtitle: 'Deep evening pad & slow shoreline tide',
+      moodTag: 'SLEEP',
+      icon: Icons.nightlight_round,
+      gradientLight: [Color(0xFF46556B), Color(0xFF2B3647)],
+      gradientDark: [Color(0xFF202B3B), Color(0xFF121924)],
+      defaultLayers: {'ocean': 0.35, 'brown': 0.20},
+    ),
+    CalmSong(
+      id: 'morning_mist',
+      title: 'Morning Mist',
+      subtitle: 'Airy harmonic chimes & pine forest wind',
+      moodTag: 'FOCUS',
+      icon: Icons.wb_twilight_rounded,
+      gradientLight: [Color(0xFF9E6B4F), Color(0xFF714933)],
+      gradientDark: [Color(0xFF3E2A1F), Color(0xFF241711)],
+      defaultLayers: {'forest': 0.30, 'bowl': 0.22},
+    ),
+  ];
+}
+
 class BreathingTechnique {
   const BreathingTechnique({
     required this.id,
@@ -116,7 +171,7 @@ class SoundLayer {
     SoundLayer(
       id: 'bowl',
       name: 'Singing Bowl',
-      subtitle: 'Warm resonant chime',
+      subtitle: '432 Hz warm chime',
       icon: Icons.notifications_none_rounded,
     ),
     SoundLayer(
@@ -124,53 +179,6 @@ class SoundLayer {
       name: 'Brown Noise',
       subtitle: 'Deep velvety focus',
       icon: Icons.graphic_eq_rounded,
-    ),
-  ];
-}
-
-class SoundPreset {
-  const SoundPreset({
-    required this.id,
-    required this.name,
-    required this.tagline,
-    required this.icon,
-    required this.mix,
-  });
-
-  final String id;
-  final String name;
-  final String tagline;
-  final IconData icon;
-  final Map<String, double> mix;
-
-  static const List<SoundPreset> presets = [
-    SoundPreset(
-      id: 'rainy_cabin',
-      name: 'Rainy Cabin',
-      tagline: 'Rain + Hearth',
-      icon: Icons.cabin_outlined,
-      mix: {'rain': 0.72, 'fireplace': 0.48},
-    ),
-    SoundPreset(
-      id: 'night_sleep',
-      name: 'Midnight Drift',
-      tagline: 'Ocean + Brown Noise',
-      icon: Icons.bedtime_outlined,
-      mix: {'ocean': 0.58, 'brown': 0.42},
-    ),
-    SoundPreset(
-      id: 'forest_still',
-      name: 'Forest Stillness',
-      tagline: 'Pine Wind + Bowl',
-      icon: Icons.spa_outlined,
-      mix: {'forest': 0.65, 'bowl': 0.30},
-    ),
-    SoundPreset(
-      id: 'deep_focus',
-      name: 'Quiet Study',
-      tagline: 'Soft Rain + Brown',
-      icon: Icons.auto_stories_outlined,
-      mix: {'rain': 0.38, 'brown': 0.55},
     ),
   ];
 }

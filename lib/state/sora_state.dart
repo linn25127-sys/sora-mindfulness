@@ -1,29 +1,33 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../models/mindfulness_models.dart';
+import '../services/sora_audio_service.dart';
 
 class SoraState extends ChangeNotifier {
   ThemeMode _themeMode = ThemeMode.system;
   int _selectedTab = 0;
 
-  // Breathwork preferences
+  // Breathwork
   BreathingTechnique _selectedTechnique = BreathingTechnique.presets.first;
   int _selectedMinutes = 3;
   bool _hapticPacing = true;
   MoodType _currentBeforeMood = MoodType.anxious;
 
-  // Soundscape mixer state
+  // Real-time Native Audio Engine State
+  String _activeSongId = 'none';
+  double _songVolume = 0.72;
   final Map<String, double> _soundLevels = {
     for (final layer in SoundLayer.all) layer.id: 0.0,
   };
-  bool _isSoundPlaying = false;
-  int _sleepTimerMinutes = 0; // 0 = Off
+  bool _isAudioPlaying = false;
+  int _sleepTimerMinutes = 0;
   int _sleepRemainingSeconds = 0;
   Timer? _sleepTimer;
 
-  // Progress & journal state (seeded with realistic initial calm data)
+  // Progress & Journal
   final List<int> _weeklyMinutes = [8, 12, 5, 15, 10, 18, 6];
   int _streakDays = 5;
   final List<JournalEntry> _entries = [
@@ -50,8 +54,10 @@ class SoraState extends ChangeNotifier {
   bool get hapticPacing => _hapticPacing;
   MoodType get currentBeforeMood => _currentBeforeMood;
 
+  String get activeSongId => _activeSongId;
+  double get songVolume => _songVolume;
   Map<String, double> get soundLevels => Map.unmodifiable(_soundLevels);
-  bool get isSoundPlaying => _isSoundPlaying;
+  bool get isAudioPlaying => _isAudioPlaying;
   int get sleepTimerMinutes => _sleepTimerMinutes;
   int get sleepRemainingSeconds => _sleepRemainingSeconds;
 
@@ -63,7 +69,54 @@ class SoraState extends ChangeNotifier {
 
   int get activeSoundCount => _soundLevels.values.where((v) => v > 0.01).length;
 
+  CalmSong? get activeSong {
+    for (final s in CalmSong.tracks) {
+      if (s.id == _activeSongId) return s;
+    }
+    return null;
+  }
+
+  bool get hasAnySoundSelected =>
+      _activeSongId != 'none' || activeSoundCount > 0;
+
+  double get energyLevel {
+    if (!_isAudioPlaying) return 0.0;
+    final layerSum = _soundLevels.values.fold(0.0, (a, b) => a + b);
+    final songPart = _activeSongId == 'none' ? 0.0 : _songVolume;
+    return ((layerSum * 0.45 + songPart) / 1.4).clamp(0.18, 1.0);
+  }
+
+  String get nowPlayingTitle {
+    if (activeSong != null) return activeSong!.title;
+    if (activeSoundCount == 1) {
+      final activeId = _soundLevels.entries
+          .firstWhere((e) => e.value > 0.01)
+          .key;
+      return SoundLayer.all.firstWhere((l) => l.id == activeId).name;
+    }
+    if (activeSoundCount > 1) return '$activeSoundCount Ambient Layers';
+    return 'Stillness';
+  }
+
+  double _currentMasterGain() {
+    if (_sleepTimerMinutes > 0 && _sleepRemainingSeconds <= 30) {
+      return (_sleepRemainingSeconds / 30.0).clamp(0.0, 1.0);
+    }
+    return 1.0;
+  }
+
+  void _syncAudio() {
+    SoraAudioService.instance.sync(
+      playing: _isAudioPlaying,
+      masterGain: _currentMasterGain(),
+      songId: _activeSongId,
+      songVolume: _activeSongId == 'none' ? 0.0 : _songVolume,
+      layers: _soundLevels,
+    );
+  }
+
   void toggleTheme(Brightness currentBrightness) {
+    HapticFeedback.selectionClick();
     _themeMode = currentBrightness == Brightness.dark
         ? ThemeMode.light
         : ThemeMode.dark;
@@ -72,16 +125,19 @@ class SoraState extends ChangeNotifier {
 
   void setTab(int index) {
     if (_selectedTab == index) return;
+    HapticFeedback.selectionClick();
     _selectedTab = index;
     notifyListeners();
   }
 
   void selectTechnique(BreathingTechnique technique) {
+    HapticFeedback.selectionClick();
     _selectedTechnique = technique;
     notifyListeners();
   }
 
   void selectMinutes(int minutes) {
+    HapticFeedback.selectionClick();
     _selectedMinutes = minutes;
     notifyListeners();
   }
@@ -92,66 +148,100 @@ class SoraState extends ChangeNotifier {
   }
 
   void setBeforeMood(MoodType mood) {
+    HapticFeedback.selectionClick();
     _currentBeforeMood = mood;
     notifyListeners();
   }
 
   void launchQuickCalm({BreathingTechnique? technique, int? minutes}) {
+    HapticFeedback.lightImpact();
     if (technique != null) _selectedTechnique = technique;
     if (minutes != null) _selectedMinutes = minutes;
+    if (!_isAudioPlaying) {
+      selectSong(CalmSong.tracks.first, applyDefaultLayers: true);
+    }
     _selectedTab = 1;
+    notifyListeners();
+  }
+
+  void selectSong(CalmSong song, {bool applyDefaultLayers = true}) {
+    HapticFeedback.lightImpact();
+    if (_activeSongId == song.id && _isAudioPlaying) {
+      _isAudioPlaying = false;
+      _syncAudio();
+      notifyListeners();
+      return;
+    }
+    _activeSongId = song.id;
+    if (_songVolume < 0.15) _songVolume = 0.72;
+    if (applyDefaultLayers) {
+      for (final key in _soundLevels.keys) {
+        _soundLevels[key] = song.defaultLayers[key] ?? 0.0;
+      }
+    }
+    _isAudioPlaying = true;
+    _syncAudio();
+    notifyListeners();
+  }
+
+  void setSongVolume(double value) {
+    _songVolume = value.clamp(0.0, 1.0);
+    if (_songVolume > 0.01 && _activeSongId != 'none') {
+      _isAudioPlaying = true;
+    }
+    _syncAudio();
     notifyListeners();
   }
 
   void setSoundLevel(String id, double value) {
     _soundLevels[id] = value.clamp(0.0, 1.0);
     if (value > 0.01) {
-      _isSoundPlaying = true;
-    } else if (activeSoundCount == 0) {
-      _isSoundPlaying = false;
+      _isAudioPlaying = true;
+    } else if (!hasAnySoundSelected) {
+      _isAudioPlaying = false;
       cancelSleepTimer();
     }
+    _syncAudio();
     notifyListeners();
   }
 
-  void applySoundPreset(SoundPreset preset) {
-    for (final key in _soundLevels.keys) {
-      _soundLevels[key] = preset.mix[key] ?? 0.0;
-    }
-    _isSoundPlaying = true;
-    notifyListeners();
-  }
-
-  void toggleSoundPlayback() {
-    if (activeSoundCount == 0) {
-      applySoundPreset(SoundPreset.presets.first);
+  void toggleAudioPlayback() {
+    HapticFeedback.lightImpact();
+    if (!hasAnySoundSelected) {
+      selectSong(CalmSong.tracks.first, applyDefaultLayers: true);
       return;
     }
-    _isSoundPlaying = !_isSoundPlaying;
-    if (!_isSoundPlaying) {
+    _isAudioPlaying = !_isAudioPlaying;
+    if (!_isAudioPlaying) {
       _sleepTimer?.cancel();
     } else if (_sleepRemainingSeconds > 0) {
       _startSleepCountdown();
     }
+    _syncAudio();
     notifyListeners();
   }
 
-  void clearSounds() {
+  void clearAudio() {
+    HapticFeedback.selectionClick();
+    _activeSongId = 'none';
     for (final key in _soundLevels.keys) {
       _soundLevels[key] = 0.0;
     }
-    _isSoundPlaying = false;
+    _isAudioPlaying = false;
     cancelSleepTimer();
+    SoraAudioService.instance.stop();
     notifyListeners();
   }
 
   void setSleepTimer(int minutes) {
+    HapticFeedback.selectionClick();
     _sleepTimer?.cancel();
     _sleepTimerMinutes = minutes;
     _sleepRemainingSeconds = minutes * 60;
-    if (minutes > 0 && _isSoundPlaying) {
+    if (minutes > 0 && _isAudioPlaying) {
       _startSleepCountdown();
     }
+    _syncAudio();
     notifyListeners();
   }
 
@@ -168,10 +258,14 @@ class SoraState extends ChangeNotifier {
         timer.cancel();
         _sleepRemainingSeconds = 0;
         _sleepTimerMinutes = 0;
-        _isSoundPlaying = false;
+        _isAudioPlaying = false;
+        _syncAudio();
         notifyListeners();
       } else {
         _sleepRemainingSeconds--;
+        if (_sleepRemainingSeconds <= 30) {
+          _syncAudio();
+        }
         notifyListeners();
       }
     });
@@ -205,6 +299,7 @@ class SoraState extends ChangeNotifier {
 
   void addJournalEntry({required MoodType mood, required String note}) {
     if (note.trim().isEmpty) return;
+    HapticFeedback.lightImpact();
     _entries.insert(
       0,
       JournalEntry(
@@ -220,6 +315,7 @@ class SoraState extends ChangeNotifier {
   @override
   void dispose() {
     _sleepTimer?.cancel();
+    SoraAudioService.instance.stop();
     super.dispose();
   }
 }

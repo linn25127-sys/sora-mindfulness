@@ -6,6 +6,8 @@ import 'screens/sounds_screen.dart';
 import 'screens/today_screen.dart';
 import 'state/sora_state.dart';
 import 'theme/sora_theme.dart';
+import 'widgets/ambient_canvas.dart';
+import 'widgets/floating_nav_bar.dart';
 
 void main() {
   runApp(const SoraApp());
@@ -60,34 +62,38 @@ class _SoraHomeShell extends StatelessWidget {
     ];
 
     return Scaffold(
-      body: SafeArea(
-        child: IndexedStack(index: state.selectedTab, children: screens),
-      ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: state.selectedTab,
-        onDestinationSelected: state.setTab,
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.wb_sunny_outlined),
-            selectedIcon: Icon(Icons.wb_sunny_rounded),
-            label: 'Today',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.air_outlined),
-            selectedIcon: Icon(Icons.air_rounded),
-            label: 'Breathe',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.graphic_eq_outlined),
-            selectedIcon: Icon(Icons.graphic_eq_rounded),
-            label: 'Sounds',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.book_outlined),
-            selectedIcon: Icon(Icons.book_rounded),
-            label: 'Journal',
-          ),
-        ],
+      extendBody: true,
+      body: AmbientMistBackground(
+        child: Stack(
+          children: [
+            SafeArea(
+              bottom: false,
+              child: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 280),
+                switchInCurve: Curves.easeOutCubic,
+                switchOutCurve: Curves.easeInCubic,
+                transitionBuilder: (child, anim) => FadeTransition(
+                  opacity: anim,
+                  child: SlideTransition(
+                    position: Tween(
+                      begin: const Offset(0, 0.025),
+                      end: Offset.zero,
+                    ).animate(anim),
+                    child: child,
+                  ),
+                ),
+                child: KeyedSubtree(
+                  key: ValueKey(state.selectedTab),
+                  child: screens[state.selectedTab],
+                ),
+              ),
+            ),
+            Align(
+              alignment: Alignment.bottomCenter,
+              child: FloatingSoraDock(state: state),
+            ),
+          ],
+        ),
       ),
     );
   }
