@@ -1,8 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Sculpted vertical pill fader (Endel / iOS Control Center tactile feel).
-/// Drag vertically or tap to adjust level cleanly — zero stock Material sliders.
+/// Clean Swiss/iOS Control Center vertical pill fader (zero gradients, crisp tactile contrast).
 class VerticalTactileFader extends StatelessWidget {
   const VerticalTactileFader({
     super.key,
@@ -29,6 +28,7 @@ class VerticalTactileFader extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
     final active = value > 0.01;
     const faderHeight = 136.0;
 
@@ -46,35 +46,30 @@ class VerticalTactileFader extends StatelessWidget {
             clipBehavior: Clip.antiAlias,
             decoration: BoxDecoration(
               color: scheme.surface,
-              borderRadius: BorderRadius.circular(24),
-              border: Border.all(
-                color: active
-                    ? scheme.primary.withValues(alpha: 0.42)
-                    : scheme.outlineVariant,
-              ),
+              borderRadius: BorderRadius.circular(22),
+              boxShadow: isDark
+                  ? null
+                  : [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.04),
+                        blurRadius: 12,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
             ),
             child: Stack(
               alignment: Alignment.bottomCenter,
               children: [
-                // Fluid animated fill level
                 AnimatedFractionallySizedBox(
                   duration: const Duration(milliseconds: 90),
                   widthFactor: 1.0,
                   heightFactor: value.clamp(0.0, 1.0),
-                  child: Container(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.bottomCenter,
-                        end: Alignment.topCenter,
-                        colors: [
-                          scheme.primary.withValues(alpha: 0.36),
-                          scheme.primary.withValues(alpha: 0.16),
-                        ],
-                      ),
+                  child: ColoredBox(
+                    color: scheme.primary.withValues(
+                      alpha: isDark ? 0.32 : 0.16,
                     ),
                   ),
                 ),
-                // Top percentage pill
                 Positioned(
                   top: 12,
                   child: Text(
@@ -82,7 +77,7 @@ class VerticalTactileFader extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 10.5,
                       fontWeight: FontWeight.w600,
-                      letterSpacing: 0.6,
+                      letterSpacing: 0.4,
                       color: active
                           ? scheme.primary
                           : theme.textTheme.bodyMedium?.color,
@@ -90,12 +85,11 @@ class VerticalTactileFader extends StatelessWidget {
                     ),
                   ),
                 ),
-                // Bottom tactile icon
                 Positioned(
                   bottom: 14,
                   child: Icon(
                     icon,
-                    size: 22,
+                    size: 21,
                     color: active
                         ? scheme.primary
                         : theme.textTheme.bodyMedium?.color,
@@ -112,7 +106,7 @@ class VerticalTactileFader extends StatelessWidget {
           overflow: TextOverflow.ellipsis,
           style: TextStyle(
             fontSize: 12,
-            fontWeight: active ? FontWeight.w600 : FontWeight.w400,
+            fontWeight: active ? FontWeight.w600 : FontWeight.w500,
             color: active
                 ? scheme.onSurface
                 : theme.textTheme.bodyMedium?.color,

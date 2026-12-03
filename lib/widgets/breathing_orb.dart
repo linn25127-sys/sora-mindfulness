@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
-/// Museum-grade kinetic silk-ring breathing sculpture inspired by Apple Mindfulness & Endel.
+/// Crisp geometric rosette breathing sculpture inspired by Apple Watch Mindfulness.
 class BreathingOrb extends StatelessWidget {
   const BreathingOrb({
     super.key,
@@ -29,19 +29,19 @@ class BreathingOrb extends StatelessWidget {
 
     return RepaintBoundary(
       child: SizedBox(
-        width: 300,
-        height: 300,
+        width: 288,
+        height: 288,
         child: Stack(
           alignment: Alignment.center,
           children: [
             CustomPaint(
-              size: const Size(300, 300),
-              painter: _SilkSculpturePainter(
+              size: const Size(288, 288),
+              painter: _RosetteBreathPainter(
                 expansion: expansion,
                 rotation: rotation,
                 phaseProgress: isRunning ? phaseProgress : 0.0,
                 accent: scheme.primary,
-                secondary: scheme.secondary,
+                ink: scheme.onSurface,
                 isDark: isDark,
               ),
             ),
@@ -49,35 +49,27 @@ class BreathingOrb extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 420),
-                  transitionBuilder: (child, anim) => FadeTransition(
-                    opacity: anim,
-                    child: ScaleTransition(
-                      scale: Tween(begin: 0.94, end: 1.0).animate(anim),
-                      child: child,
-                    ),
-                  ),
+                  duration: const Duration(milliseconds: 300),
                   child: Text(
                     phaseLabel,
                     key: ValueKey(phaseLabel),
                     style: TextStyle(
-                      color: isDark ? Colors.white : const Color(0xFF1A1612),
-                      fontSize: 22,
-                      fontWeight: FontWeight.w300,
-                      letterSpacing: 1.4,
+                      color: isDark ? Colors.white : const Color(0xFF1D1D1F),
+                      fontSize: 18,
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: 1.6,
                     ),
                   ),
                 ),
                 if (isRunning && countdownText.isNotEmpty) ...[
-                  const SizedBox(height: 6),
+                  const SizedBox(height: 4),
                   Text(
                     countdownText,
                     style: TextStyle(
-                      color: (isDark ? Colors.white : const Color(0xFF1A1612))
-                          .withValues(alpha: 0.68),
-                      fontSize: 13.5,
+                      color: (isDark ? Colors.white : const Color(0xFF1D1D1F))
+                          .withValues(alpha: 0.65),
+                      fontSize: 13,
                       fontWeight: FontWeight.w500,
-                      letterSpacing: 0.8,
                       fontFeatures: const [FontFeature.tabularFigures()],
                     ),
                   ),
@@ -91,13 +83,13 @@ class BreathingOrb extends StatelessWidget {
   }
 }
 
-class _SilkSculpturePainter extends CustomPainter {
-  _SilkSculpturePainter({
+class _RosetteBreathPainter extends CustomPainter {
+  _RosetteBreathPainter({
     required this.expansion,
     required this.rotation,
     required this.phaseProgress,
     required this.accent,
-    required this.secondary,
+    required this.ink,
     required this.isDark,
   });
 
@@ -105,7 +97,7 @@ class _SilkSculpturePainter extends CustomPainter {
   final double rotation;
   final double phaseProgress;
   final Color accent;
-  final Color secondary;
+  final Color ink;
   final bool isDark;
 
   @override
@@ -113,35 +105,16 @@ class _SilkSculpturePainter extends CustomPainter {
     final center = Offset(size.width / 2, size.height / 2);
     final maxR = size.width * 0.45;
     final eased = Curves.easeInOutSine.transform(expansion.clamp(0.0, 1.0));
-    final coreR = maxR * (0.42 + 0.36 * eased);
 
-    // 1. Soft atmospheric bloom behind sculpture
-    final bloomR = coreR * 1.45;
-    canvas.drawCircle(
-      center,
-      bloomR,
-      Paint()
-        ..shader = RadialGradient(
-          colors: [
-            accent.withValues(
-              alpha: (isDark ? 0.18 : 0.16) * (0.5 + 0.5 * eased),
-            ),
-            secondary.withValues(alpha: (isDark ? 0.08 : 0.06) * eased),
-            Colors.transparent,
-          ],
-          stops: const [0.0, 0.55, 1.0],
-        ).createShader(Rect.fromCircle(center: center, radius: bloomR)),
-    );
-
-    // 2. Whisper-thin outer compass track & luminous phase arc
+    // Precision outer hairline track & progress arc
     final trackR = maxR * 0.96;
     canvas.drawCircle(
       center,
       trackR,
       Paint()
-        ..color = (isDark ? Colors.white : Colors.black).withValues(alpha: 0.08)
+        ..color = ink.withValues(alpha: 0.08)
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.0,
+        ..strokeWidth = 1.5,
     );
     if (phaseProgress > 0.004) {
       canvas.drawArc(
@@ -150,82 +123,55 @@ class _SilkSculpturePainter extends CustomPainter {
         phaseProgress.clamp(0.0, 1.0) * 2 * math.pi,
         false,
         Paint()
-          ..color = accent.withValues(alpha: 0.85)
+          ..color = accent
           ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.8
+          ..strokeWidth = 2.2
           ..strokeCap = StrokeCap.round,
       );
     }
 
-    // 3. Harmonic woven silk ellipses (6 counter-rotating translucent loops)
-    const loops = 6;
-    for (var i = 0; i < loops; i++) {
-      canvas.save();
-      canvas.translate(center.dx, center.dy);
-      final dir = i.isEven ? 1.0 : -0.7;
-      canvas.rotate(rotation * dir + (i * math.pi / loops));
+    // 6 clean overlapping translucent circles (Apple Watch Breathe geometry)
+    const count = 6;
+    final petalRadius = maxR * (0.28 + 0.17 * eased);
+    final spread = maxR * (0.10 + 0.28 * eased);
 
-      final rx = coreR * (0.94 + 0.18 * eased);
-      final ry = coreR * (0.64 + 0.24 * eased);
-      final rect = Rect.fromCenter(
-        center: Offset.zero,
-        width: rx * 2,
-        height: ry * 2,
+    for (var i = 0; i < count; i++) {
+      final angle = rotation + (i * 2 * math.pi / count);
+      final pCenter = Offset(
+        center.dx + math.cos(angle) * spread,
+        center.dy + math.sin(angle) * spread,
       );
-
-      final color = i.isEven ? accent : secondary;
-      canvas.drawOval(
-        rect,
+      canvas.drawCircle(
+        pCenter,
+        petalRadius,
         Paint()
-          ..color = color.withValues(
-            alpha: isDark ? 0.10 + 0.07 * eased : 0.12 + 0.08 * eased,
-          )
+          ..color = accent.withValues(alpha: isDark ? 0.24 : 0.16)
           ..style = PaintingStyle.fill,
       );
-      canvas.drawOval(
-        rect,
-        Paint()
-          ..color = color.withValues(
-            alpha: isDark ? 0.30 + 0.16 * eased : 0.34 + 0.14 * eased,
-          )
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.0,
-      );
-      canvas.restore();
     }
 
-    // 4. Inner glass-pearl core
-    final innerR = coreR * 0.72;
+    // Crisp center anchor disc
+    final centerR = maxR * (0.34 + 0.08 * eased);
     canvas.drawCircle(
       center,
-      innerR,
+      centerR,
       Paint()
-        ..shader = RadialGradient(
-          center: const Alignment(-0.3, -0.35),
-          radius: 1.0,
-          colors: isDark
-              ? [
-                  accent.withValues(alpha: 0.32),
-                  const Color(0xFF151C28).withValues(alpha: 0.88),
-                ]
-              : [
-                  Colors.white.withValues(alpha: 0.92),
-                  accent.withValues(alpha: 0.24),
-                ],
-        ).createShader(Rect.fromCircle(center: center, radius: innerR)),
+        ..color = (isDark ? const Color(0xFF161618) : Colors.white).withValues(
+          alpha: 0.92,
+        ),
     );
     canvas.drawCircle(
       center,
-      innerR,
+      centerR,
       Paint()
-        ..color = (isDark ? Colors.white : accent).withValues(alpha: 0.24)
+        ..color = ink.withValues(alpha: 0.08)
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.0,
     );
   }
 
   @override
-  bool shouldRepaint(covariant _SilkSculpturePainter oldDelegate) {
+  bool shouldRepaint(covariant _RosetteBreathPainter oldDelegate) {
     return oldDelegate.expansion != expansion ||
         oldDelegate.rotation != rotation ||
         oldDelegate.phaseProgress != phaseProgress ||

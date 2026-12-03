@@ -7,7 +7,7 @@ import '../models/mindfulness_models.dart';
 import '../services/sora_audio_service.dart';
 
 class SoraState extends ChangeNotifier {
-  ThemeMode _themeMode = ThemeMode.dark;
+  ThemeMode _themeMode = ThemeMode.light;
   int _selectedTab = 0;
 
   // Breathwork

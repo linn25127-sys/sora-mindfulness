@@ -1,80 +1,77 @@
 import 'package:material_ui/material_ui.dart';
 
-/// 60-30-10 Editorial Color System
-/// Dark (Nocturne): 60% Obsidian Slate, 30% Smoked Nocturne, 10% Champagne Sand
-/// Light (Paper):   60% Warm Ivory,     30% Soft Limestone,  10% Burnished Sand
+/// Swiss Monochrome Minimal Design System (92% Pure Neutrals / 6% Depth / 2% Cerulean)
+/// Modeled on Apple Health / Stoic / iOS HIG precision — zero AI gradients or muddy pastels.
 class SoraPalette {
-  // Dark — Nocturne Obsidian
-  static const darkBg = Color(0xFF0A0D12);
-  static const darkSurface = Color(0xFF121720);
-  static const darkSurfaceElevated = Color(0xFF1A212E);
-  static const darkHairline = Color(0x14FFFFFF);
-  static const darkAccent = Color(0xFFE5C19B); // Warm Champagne Sand
-  static const darkAccentSoft = Color(0x22E5C19B);
-  static const darkSecondary = Color(0xFF8FA8D6); // Serene Moonlight Blue
-  static const darkText = Color(0xFFF3F4F6);
-  static const darkTextMuted = Color(0xFF8A93A2);
+  // Light — Cool Alabaster & Pure White
+  static const lightBg = Color(0xFFF5F5F7);
+  static const lightSurface = Color(0xFFFFFFFF);
+  static const lightSurfaceSubtle = Color(0xFFEBEBF0);
+  static const lightInk = Color(0xFF1D1D1F);
+  static const lightInkMuted = Color(0xFF6E6E73);
+  static const lightHairline = Color(0x14000000);
+  static const lightAccent = Color(0xFF0066CC);
+  static const lightAccentSoft = Color(0x140066CC);
 
-  // Light — Editorial Ivory Paper
-  static const lightBg = Color(0xFFFAF8F4);
-  static const lightSurface = Color(0xFFF1EDE6);
-  static const lightSurfaceElevated = Color(0xFFFFFFFF);
-  static const lightHairline = Color(0x12161618);
-  static const lightAccent = Color(0xFF9E6E43); // Burnished Warm Sand
-  static const lightAccentSoft = Color(0x1A9E6E43);
-  static const lightSecondary = Color(0xFF4B6287); // Muted Dusk Slate
-  static const lightText = Color(0xFF151619);
-  static const lightTextMuted = Color(0xFF6B6E75);
+  // Dark — True OLED Black & Carbon Elevation
+  static const darkBg = Color(0xFF000000);
+  static const darkSurface = Color(0xFF161618);
+  static const darkSurfaceSubtle = Color(0xFF242426);
+  static const darkInk = Color(0xFFF5F5F7);
+  static const darkInkMuted = Color(0xFF8E8E93);
+  static const darkHairline = Color(0x1AFFFFFF);
+  static const darkAccent = Color(0xFF0A84FF);
+  static const darkAccentSoft = Color(0x220A84FF);
 }
 
 class SoraTheme {
-  static ThemeData dark() {
-    final scheme = ColorScheme.dark(
-      primary: SoraPalette.darkAccent,
-      onPrimary: const Color(0xFF14110D),
-      primaryContainer: SoraPalette.darkAccentSoft,
-      onPrimaryContainer: SoraPalette.darkAccent,
-      secondary: SoraPalette.darkSecondary,
-      onSecondary: const Color(0xFF0D131F),
-      surface: SoraPalette.darkSurface,
-      onSurface: SoraPalette.darkText,
-      surfaceContainerHighest: SoraPalette.darkSurfaceElevated,
-      outlineVariant: SoraPalette.darkHairline,
-    );
-    return _build(
-      scheme,
-      SoraPalette.darkBg,
-      SoraPalette.darkText,
-      SoraPalette.darkTextMuted,
-    );
-  }
-
   static ThemeData light() {
     final scheme = ColorScheme.light(
       primary: SoraPalette.lightAccent,
       onPrimary: Colors.white,
       primaryContainer: SoraPalette.lightAccentSoft,
       onPrimaryContainer: SoraPalette.lightAccent,
-      secondary: SoraPalette.lightSecondary,
+      secondary: SoraPalette.lightInk,
       onSecondary: Colors.white,
       surface: SoraPalette.lightSurface,
-      onSurface: SoraPalette.lightText,
-      surfaceContainerHighest: SoraPalette.lightSurfaceElevated,
+      onSurface: SoraPalette.lightInk,
+      surfaceContainerHighest: SoraPalette.lightSurfaceSubtle,
       outlineVariant: SoraPalette.lightHairline,
     );
     return _build(
       scheme,
       SoraPalette.lightBg,
-      SoraPalette.lightText,
-      SoraPalette.lightTextMuted,
+      SoraPalette.lightInk,
+      SoraPalette.lightInkMuted,
+    );
+  }
+
+  static ThemeData dark() {
+    final scheme = ColorScheme.dark(
+      primary: SoraPalette.darkAccent,
+      onPrimary: Colors.white,
+      primaryContainer: SoraPalette.darkAccentSoft,
+      onPrimaryContainer: SoraPalette.darkAccent,
+      secondary: SoraPalette.darkInk,
+      onSecondary: Colors.black,
+      surface: SoraPalette.darkSurface,
+      onSurface: SoraPalette.darkInk,
+      surfaceContainerHighest: SoraPalette.darkSurfaceSubtle,
+      outlineVariant: SoraPalette.darkHairline,
+    );
+    return _build(
+      scheme,
+      SoraPalette.darkBg,
+      SoraPalette.darkInk,
+      SoraPalette.darkInkMuted,
     );
   }
 
   static ThemeData _build(
     ColorScheme scheme,
     Color scaffoldBg,
-    Color textColor,
-    Color mutedColor,
+    Color ink,
+    Color muted,
   ) {
     return ThemeData(
       useMaterial3: true,
@@ -85,47 +82,47 @@ class SoraTheme {
       textTheme: TextTheme(
         displaySmall: TextStyle(
           fontSize: 34,
-          fontWeight: FontWeight.w300,
-          letterSpacing: -1.1,
-          color: textColor,
-          height: 1.12,
+          fontWeight: FontWeight.w700,
+          letterSpacing: -1.0,
+          color: ink,
+          height: 1.1,
         ),
         headlineMedium: TextStyle(
           fontSize: 28,
-          fontWeight: FontWeight.w400,
+          fontWeight: FontWeight.w700,
           letterSpacing: -0.7,
-          color: textColor,
-          height: 1.16,
+          color: ink,
+          height: 1.15,
         ),
         titleLarge: TextStyle(
-          fontSize: 19,
-          fontWeight: FontWeight.w500,
-          letterSpacing: -0.3,
-          color: textColor,
+          fontSize: 20,
+          fontWeight: FontWeight.w600,
+          letterSpacing: -0.35,
+          color: ink,
         ),
         titleMedium: TextStyle(
-          fontSize: 15.5,
-          fontWeight: FontWeight.w500,
-          letterSpacing: -0.1,
-          color: textColor,
+          fontSize: 16,
+          fontWeight: FontWeight.w600,
+          letterSpacing: -0.2,
+          color: ink,
         ),
         bodyLarge: TextStyle(
-          fontSize: 15,
+          fontSize: 15.5,
           fontWeight: FontWeight.w400,
-          color: textColor,
-          height: 1.55,
+          color: ink,
+          height: 1.5,
         ),
         bodyMedium: TextStyle(
           fontSize: 13.5,
           fontWeight: FontWeight.w400,
-          color: mutedColor,
-          height: 1.45,
+          color: muted,
+          height: 1.4,
         ),
         labelLarge: TextStyle(
-          fontSize: 12.5,
+          fontSize: 13,
           fontWeight: FontWeight.w600,
-          letterSpacing: 0.4,
-          color: textColor,
+          letterSpacing: -0.1,
+          color: ink,
         ),
       ),
     );
