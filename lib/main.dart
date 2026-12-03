@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'screens/breathe_screen.dart';
 import 'screens/journal_screen.dart';
